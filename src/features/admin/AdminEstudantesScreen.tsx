@@ -76,8 +76,10 @@ export default function AdminEstudantesScreen() {
     return { total, ativos, inativos: total - ativos };
   }, [members]);
 
+  const analiseCsv = useMemo(() => memberService.analisarCsv(csvText), [csvText]);
+  const semNumero = analiseCsv.semNumero;
   const parsedPreview = useMemo<BulkImportMemberRow[]>(
-    () => memberService.parseCsvText(csvText),
+    () => analiseCsv.linhas,
     [csvText],
   );
 
@@ -136,6 +138,11 @@ export default function AdminEstudantesScreen() {
   }
 
   async function handleBulkImport() {
+    // Linhas sem número de aluno são erro (antes desapareciam sem aviso): nada é enviado até serem corrigidas.
+    if (semNumero.length > 0) {
+      setErrosImportacao(semNumero);
+      return;
+    }
     if (parsedPreview.length === 0) {
       toast.show("Adiciona pelo menos um estudante válido.");
       return;
@@ -505,13 +512,15 @@ export default function AdminEstudantesScreen() {
                   : "Nenhum número de aluno detetado ainda."}
               </p>
 
-              {errosImportacao.length > 0 && (
+              {(errosImportacao.length > 0 || semNumero.length > 0) && (
                 <div role="alert" className="mt-3 max-h-40 overflow-y-auto rounded-2xl border-2 border-feedback-error bg-feedback-error-soft p-3 text-caption text-feedback-error-ink">
                   <p className="font-bold">Nada foi criado. Corrige estas linhas e tenta de novo:</p>
                   <ul className="mt-1 list-disc pl-5">
-                    {errosImportacao.map((e) => (
+                    {(errosImportacao.length > 0 ? errosImportacao : semNumero).map((e) => (
                       <li key={`${e.linha}-${e.numeroEstudante}`}>
-                        Linha {e.linha} (#{e.numeroEstudante || "?"}): {e.mensagens.join("; ") || "dados inválidos"}
+                        {e.numeroEstudante
+                          ? `Linha ${e.linha} (#${e.numeroEstudante}): ${e.mensagens.join("; ") || "dados inválidos"}`
+                          : `Linha ${e.linha} ${e.mensagens.join("; ") || "sem número de aluno"}`}
                       </li>
                     ))}
                   </ul>
@@ -527,7 +536,7 @@ export default function AdminEstudantesScreen() {
                   Cancelar
                 </Button3D>
                 <Button3D
-                  disabled={importing || parsedPreview.length === 0}
+                  disabled={importing || (parsedPreview.length === 0 && semNumero.length === 0)}
                   onClick={handleBulkImport}
                 >
                   {importing
