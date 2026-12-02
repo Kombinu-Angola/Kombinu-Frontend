@@ -7,7 +7,7 @@ import { destinoPorPapel } from '../lib/destinoPosLogin';
 import { ErroRegisto } from '../services/authService';
 import { validarEmail } from '../utils/helpers';
 
-type Erros = Partial<Record<'nome' | 'email' | 'ano' | 'senha' | 'confirmar' | 'termos' | 'form', string>>;
+type Erros = Partial<Record<'nome' | 'email' | 'ano' | 'senha' | 'confirmar' | 'termos' | 'autorizacao' | 'form', string>>;
 
 /** Anos de nascimento oferecidos: de há 10 anos para trás, 60 anos (como no E1 do fluxo). */
 const ANO_ACTUAL = new Date().getFullYear();
@@ -24,6 +24,7 @@ export default function Register() {
   const [ano, setAno] = useState('');
   const [aceito, setAceito] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const [autorizacao, setAutorizacao] = useState(false);
   const [erros, setErros] = useState<Erros>({});
   const menor = ano !== '' && ANO_ACTUAL - Number(ano) < IDADE_LIMITE_CONSENTIMENTO;
   const [carregando, setCarregando] = useState(false);
@@ -34,6 +35,7 @@ export default function Register() {
   const senhaRef = useRef<HTMLInputElement>(null);
   const confirmarRef = useRef<HTMLInputElement>(null);
   const termosRef = useRef<HTMLInputElement>(null);
+  const autorizacaoRef = useRef<HTMLInputElement>(null);
 
   const { register, clearError } = useAuth();
   const navigate = useNavigate();
@@ -48,11 +50,13 @@ export default function Register() {
     if (!ano) proximos.ano = 'Indica o ano em que nasceste.';
     if (senha.length < 8) proximos.senha = 'A palavra-passe deve ter pelo menos 8 caracteres.';
     else if (senha !== confirmarSenha) proximos.confirmar = 'As palavras-passe não coincidem.';
+    if (menor && !autorizacao) proximos.autorizacao = 'Para criar a conta, marca a declaração do teu encarregado de educação.';
     if (!aceito) proximos.termos = 'Precisas de aceitar os Termos e a Política de Privacidade.';
     setErros(proximos);
     if (proximos.nome) return nomeRef.current?.focus();
     if (proximos.email) return emailRef.current?.focus();
     if (proximos.ano) return anoRef.current?.focus();
+    if (proximos.autorizacao) return autorizacaoRef.current?.focus();
     if (proximos.senha) return senhaRef.current?.focus();
     if (proximos.confirmar) return confirmarRef.current?.focus();
     if (proximos.termos) return termosRef.current?.focus();
@@ -67,6 +71,8 @@ export default function Register() {
         anoNascimento: Number(ano),
         aceitaTermos: true,
         marketingOptIn: marketing,
+        // Só se envia para menores de 18 (o backend exige `true` abaixo do limite e ignora o campo nos adultos).
+        ...(menor ? { autorizacaoEncarregado: true as const } : {}),
       });
       if (sucesso) {
         // O ecrã do aprendiz (o painel) manda para o onboarding quem ainda o não fez (ver V2Layout).
@@ -76,8 +82,8 @@ export default function Register() {
       }
     } catch (err) {
       if (err instanceof ErroRegisto) {
-        const { nome: msgNome, email: msgEmail, senha: msgSenha, geral } = err.campos;
-        setErros({ nome: msgNome, email: msgEmail, senha: msgSenha, form: geral });
+        const { nome: msgNome, email: msgEmail, senha: msgSenha, autorizacao: msgAutorizacao, geral } = err.campos;
+        setErros({ nome: msgNome, email: msgEmail, senha: msgSenha, autorizacao: msgAutorizacao, form: geral });
         if (msgNome) nomeRef.current?.focus();
         else if (msgEmail) emailRef.current?.focus();
         else if (msgSenha) senhaRef.current?.focus();
@@ -118,7 +124,7 @@ export default function Register() {
           ref={anoRef}
           label="Ano de nascimento"
           value={ano}
-          onChange={(e) => { setAno(e.target.value); setErros((x) => ({ ...x, ano: undefined })); }}
+          onChange={(e) => { setAno(e.target.value); setErros((x) => ({ ...x, ano: undefined, autorizacao: undefined })); }}
           error={erros.ano}
           hint="Serve para proteger os menores de 18 anos (Lei n.º 22/11)."
         >
@@ -126,9 +132,22 @@ export default function Register() {
           {ANOS.map((a) => <option key={a} value={a}>{a}</option>)}
         </SelectField>
         {menor && (
-          <p role="status" className="-mt-2 rounded-xl bg-kombinu-yellow-soft px-3 py-2 text-sm leading-relaxed font-medium text-neutral-700">
-            Tens menos de 18 anos, por isso a tua conta precisa da autorização de um encarregado de educação (Lei n.º 22/11). Ainda estamos a preparar esse pedido; por agora, podes criar a conta.
-          </p>
+          <div className="-mt-2 flex flex-col gap-3 rounded-xl bg-kombinu-yellow-soft px-3 py-3 text-sm leading-relaxed font-medium text-neutral-700">
+            <p role="status">Tens menos de 18 anos, por isso a tua conta precisa da autorização de um encarregado de educação (Lei n.º 22/11).</p>
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                ref={autorizacaoRef}
+                type="checkbox"
+                checked={autorizacao}
+                onChange={(e) => { setAutorizacao(e.target.checked); setErros((x) => ({ ...x, autorizacao: undefined })); }}
+                aria-invalid={erros.autorizacao ? true : undefined}
+                aria-required="true"
+                className="mt-0.5 size-5 shrink-0 cursor-pointer accent-kombinu-blue"
+              />
+              <span>Declaro que o meu encarregado de educação autoriza a criação desta conta.</span>
+            </label>
+            {erros.autorizacao && <p role="alert" className="font-medium text-red-700">{erros.autorizacao}</p>}
+          </div>
         )}
         <PasswordField
           ref={senhaRef}

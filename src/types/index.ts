@@ -20,6 +20,8 @@ export interface RegisterData {
   aceitaTermos: true;
   /** Receber dicas e novidades por e-mail (opcional; omisso = não). */
   marketingOptIn?: boolean;
+  /** Declaração do encarregado de educação (obrigatória, `true`, para menores de 18; a API ignora-a nos adultos). */
+  autorizacaoEncarregado?: true;
 }
 /** Pertença activa a uma organização (escola); `organizacaoId` é o UUID enviado em `X-Workspace`. */
 export interface Membership {
