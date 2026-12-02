@@ -11,8 +11,8 @@ import { LandingPage } from '@/pages/LandingPage';
 import { Error } from '@/pages/error';
 import { NotFound } from '@/pages/notFound';
 import { v2Routes } from './v2';
-import RedireccionaMaterial from './RedireccionaMaterial';
 import { FLUXO_MOCKS } from '../lib/fluxoFlags';
+import RedireccionaMaterial from './RedireccionaMaterial';
 
 /** Pagina carregada sob pedido; `protegida` exige sessao (e papeis, se indicados) antes de a mostrar. */
 const pagina = (carregar: () => Promise<{ default: ComponentType }>) => async () => ({ Component: (await carregar()).default });
