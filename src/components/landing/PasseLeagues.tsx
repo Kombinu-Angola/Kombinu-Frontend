@@ -7,6 +7,7 @@ export function PasseLeagues({ p }: { p: PasseLandingState }) {
     <section className={cx(styles.sec, styles["lg-sec"])} id="ligas" aria-labelledby="ligas-h">
       <div className={styles.wrap}>
         <div className={styles["sec-head"]}>
+          <span className={cx(styles["kb-badge"], styles["kb-badge--sunbeam"], styles.rv)}>Exemplo</span>
           <h2 className={cx(styles.h2, styles.rv)} id="ligas-h">
             Compete ao teu nível.
           </h2>
