@@ -1,12 +1,10 @@
 /* Ficheiro de rotas: exporta o objecto do router e declara telas locais; o Fast Refresh nao se aplica. */
 /* eslint-disable react-refresh/only-export-components */
 import type { RouteObject } from 'react-router-dom';
-import { lazy, useState, type ReactNode } from 'react';
+import { lazy, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import V2Layout from './V2Layout';
 
-import { mockRecommendation } from '../features/onboarding/mockRecommendation';
-import { MOCK_DIAGNOSTIC } from '../features/quiz/mockDiagnostic';
 
 import { AppShell } from '../components/layout/AppShell';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
@@ -41,9 +39,6 @@ const B4Previa = lazy(() => import('../features/preparar/B4Previa'));
 const MinhasPreparacoes = lazy(() => import('../features/preparar/MinhasPreparacoes'));
 const B6Modulo = lazy(() => import('../features/preparar/B6Modulo'));
 const SimuladoCompleto = lazy(() => import('../features/preparar/SimuladoCompleto'));
-const StudentOnboardingFlow = lazy(() => import('../features/onboarding/StudentOnboardingFlow'));
-const AuthScreen = lazy(() => import('../features/auth/AuthScreen'));
-const SchoolLoginScreen = lazy(() => import('../features/auth/SchoolLoginScreen'));
 const DashboardScreen = lazy(() => import('../features/dashboard/DashboardScreen'));
 const StudyFeedScreen = lazy(() => import('../features/feed/StudyFeedScreen'));
 const SimuladoFlow = lazy(() => import('../features/challenge/SimuladoFlow'));
@@ -56,7 +51,6 @@ const ContaCriadorScreen = lazy(() => import('../features/subscription/ContaCria
 const AdminEstudantesScreen = lazy(() => import('../features/admin/AdminEstudantesScreen'));
 const CreatorContentHubScreen = lazy(() => import('../features/creator-content/CreatorContentHubScreen'));
 const LearningTrailScreen = lazy(() => import('../features/trail/LearningTrailScreen'));
-const SessionExpiredScreen = lazy(() => import('../features/system/RecoveryScreens').then((m) => ({ default: m.SessionExpiredScreen })));
 const NotFoundScreen = lazy(() => import('../features/system/RecoveryScreens').then((m) => ({ default: m.NotFoundScreen })));
 const NotificationCenterScreen = lazy(() => import('../features/notifications/NotificationCenterScreen'));
 const GlobalSearchScreen = lazy(() => import('../features/search/GlobalSearchScreen'));
@@ -82,18 +76,6 @@ function EntradaV2Route() {
   if (loading) return null;
   if (usuario) return <Navigate to={destinoPorPapel(usuario)} replace />;
   return <Navigate to="/login" replace />;
-}
-
-function StudentOnboardingRoute() {
-  const navigate = useNavigate();
-  return (
-    <StudentOnboardingFlow
-      onExit={() => navigate('/v2')}
-      getDiagnostic={() => MOCK_DIAGNOSTIC}
-      getRecommendation={mockRecommendation}
-      feedHref="/v2/trilhas"
-    />
-  );
 }
 
 function NotificationsRoute() {
@@ -224,25 +206,6 @@ function SurveyListRoute() {
   );
 }
 
-function AuthRoute() {
-  const navigate = useNavigate();
-  // Demo visual: sem tokens/sessao real (auth por SMS ainda sem endpoint no backend
-  // e a ligar autenticacao real precisa de aprovacao do CTO -- ver CLAUDE.md).
-  const [modoEscola, setModoEscola] = useState(false);
-
-  // A entrada com a conta da escola e real (POST /auth/institutional/login/); a de SMS continua demo.
-  if (modoEscola) {
-    return (
-      <SchoolLoginScreen
-        onAuthenticated={(usuario) => navigate(usuario.mustChangePassword ? '/trocar-senha' : '/v2/painel')}
-        onBack={() => setModoEscola(false)}
-      />
-    );
-  }
-
-  return <AuthScreen onAuthenticated={() => navigate('/v2/painel')} onSchoolLogin={() => setModoEscola(true)} />;
-}
-
 function MaterialRoute() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -259,17 +222,6 @@ function SimuladoRoute() {
   return <SimuladoFlow quizId={params.get('quizId')} />;
 }
 
-
-function SessionExpiredRoute() {
-  const navigate = useNavigate();
-  return (
-    <SessionExpiredScreen
-      phone="923891024"
-      onVerify={async (code) => code === '729104'}
-      onUseAnother={() => navigate('/v2/entrar')}
-    />
-  );
-}
 
 function RankingRoute() {
   return (
@@ -307,9 +259,7 @@ export const v2Routes: RouteObject = {
   children: [
     { index: true, element: <EntradaV2Route /> },
     { path: 'onboarding', element: <OnboardingNovo /> },
-    { path: 'onboarding/estudante', element: <StudentOnboardingRoute /> },
     { path: 'credenciamento', element: <CredenciamentoFlow /> },
-    { path: 'entrar', element: <AuthRoute /> },
 
     { path: 'painel', element: <DashboardScreen /> },
     { path: 'trilhas', element: <StudyFeedScreen /> },
@@ -354,7 +304,6 @@ export const v2Routes: RouteObject = {
     { path: 'estudio/renovacao', element: <EmBrevePagina area="criador" nome="Subscrição" secao="definicoes" /> },
 
     { path: 'offline', element: <EmBrevePagina area="aluno" nome="Estudo offline" /> },
-    { path: 'sessao-expirada', element: <SessionExpiredRoute /> },
     { path: '404', element: <NotFoundRoute /> },
 
     { path: 'notificacoes', element: <NotificationsRoute /> },
