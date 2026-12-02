@@ -7,13 +7,13 @@ export function Error() {
 
             <h1 className="text-4xl font-bold">Whoops, algo aconteceu...</h1>
             <p className="text-accent-foreground">
-                Um erro aconteçeu na aplicação,abaixo você encontra mais detalhes:
+                Aconteceu um erro na aplicação. Mais detalhes abaixo:
             </p>
             <pre>{error.message || JSON.stringify(error)}</pre>
             <p className="text-accent-foreground">
-                Voltar para a{""}
+                Voltar ao{""}
                 <Link to="/" className=" text-sky-600 dark:text-sky-400">
-                    {" "}Home
+                    {" "}início
                 </Link>
             </p>
         </div>

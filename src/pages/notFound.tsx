@@ -27,7 +27,7 @@ export function NotFound() {
                 to="/"
                 className="mt-4 rounded-xl  px-6 py-3 font-bold text-primary-foreground transition-transform hover:scale-105"
             >
-                Voltar para <span className="text-primary">HomePage</span>
+                Voltar ao <span className="text-primary">início</span>
             </Link>
         </div>
     );
