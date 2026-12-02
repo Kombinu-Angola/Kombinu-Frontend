@@ -11,6 +11,7 @@ import { LandingPage } from '@/pages/LandingPage';
 import { Error } from '@/pages/error';
 import { NotFound } from '@/pages/notFound';
 import { v2Routes } from './v2';
+import RedireccionaMaterial from './RedireccionaMaterial';
 import { FLUXO_MOCKS } from '../lib/fluxoFlags';
 
 /** Pagina carregada sob pedido; `protegida` exige sessao (e papeis, se indicados) antes de a mostrar. */
@@ -79,7 +80,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            lazy: pagina(() => import('../pages/Marketplace')),
+            element: <Navigate to="/v2/marketplace" replace />,
           },
           {
             path: 'create',
@@ -87,7 +88,7 @@ export const router = createBrowserRouter([
           },
           {
             path: ':id',
-            lazy: protegida(() => import('../pages/VisualizarConteudo')),
+            element: <RedireccionaMaterial />,
           },
         ],
       },
