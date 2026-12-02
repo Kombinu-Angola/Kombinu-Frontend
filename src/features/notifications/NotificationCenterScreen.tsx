@@ -12,7 +12,7 @@ const TABS: ReadonlyArray<{ value: Filter; label: string }> = [
   { value: "todas", label: "Todas" },
   { value: "por-ler", label: "Por ler" },
   { value: "gamificacao", label: "Ofensiva e ligas" },
-  { value: "conteudo", label: "Sebentas e cadeira" },
+  { value: "conteudo", label: "Materiais e cadeira" },
   { value: "conta", label: "Conta" },
 ];
 
