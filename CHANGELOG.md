@@ -15,6 +15,7 @@ e este projecto adere ao [Versionamento Semantico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- Textos (ponto 6 do release): na classificacao, "(Voce)" passa a "(tu)"; o 404 deixa de dizer "Voltar para HomePage" e passa a "Voltar ao inicio"; a pagina de erro perde o PT-BR ("aconteceu", "Mais detalhes abaixo", "Voltar ao inicio").
 - Rotas antigas em PT-BR (ponto 5 do release): `/courses` passa a redireccionar para `/v2/marketplace` e `/courses/:id` para `/v2/marketplace/:id`. `/courses/create` fica (e o editor actual). `pages/Marketplace.tsx` e `pages/VisualizarConteudo.tsx` ficam sem uso (limpeza noutro PR).
 - `/dashboard` (sem papel no endereco) deixa de mostrar uma pagina em branco: redirecciona para o ecra do papel da conta (como `/dashboard/learner` e `/dashboard/creator`), para o login sem sessao e mostra o esqueleto enquanto a sessao carrega (ponto 4 do release).
 - XP total e ofensiva actualizam logo depois de um quiz (ponto 3 do release): ao terminar o simulado invalida-se tambem a query de `gamificacao` (`GET /rankings/me/`), alem do painel. Antes o painel e o chip da ofensiva so mudavam ao recarregar a pagina.

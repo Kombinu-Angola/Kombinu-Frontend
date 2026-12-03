@@ -144,7 +144,7 @@ function RankingDoWorkspace() {
                   </div>
 
                   <p className="text-sm font-bold text-gray-900 dark:text-white text-center truncate w-full px-1">
-                    {user.name}{isMe ? ' (Você)' : ''}
+                    {user.name}{isMe ? ' (tu)' : ''}
                   </p>
                   <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold mb-2">
                     {user.points.toLocaleString()} XP
@@ -208,7 +208,7 @@ function RankingDoWorkspace() {
                       </div>
                       <div>
                         <p className={`font-semibold text-sm ${isMe ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'}`}>
-                          {user.name}{isMe ? ' (Você)' : ''}
+                          {user.name}{isMe ? ' (tu)' : ''}
                         </p>
                         <p className="text-xs text-gray-400 dark:text-gray-500">
                           Nível {Math.floor(user.points / 100) + 1}
