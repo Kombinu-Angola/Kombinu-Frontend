@@ -198,7 +198,9 @@ function Simulado({ quizId }: { quizId: string }) {
     try {
       const r = await quizService.submitQuiz(quizId, respostas);
       setResultado(r);
+      // XP e ofensiva (`GET /rankings/me/`) mudam com o quiz: sem isto o painel e o cabeçalho só actualizam ao recarregar.
       void queryClient.invalidateQueries({ queryKey: ["painel"] });
+      void queryClient.invalidateQueries({ queryKey: ["gamificacao"] });
     } catch (err) {
       setErro(mensagemErro(err));
     } finally {

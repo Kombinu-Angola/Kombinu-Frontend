@@ -11,6 +11,7 @@ import { LandingPage } from '@/pages/LandingPage';
 import { Error } from '@/pages/error';
 import { NotFound } from '@/pages/notFound';
 import { v2Routes } from './v2';
+import EntradaDashboard from './EntradaDashboard';
 import { FLUXO_MOCKS } from '../lib/fluxoFlags';
 import RedireccionaMaterial from './RedireccionaMaterial';
 
@@ -61,6 +62,10 @@ export const router = createBrowserRouter([
       {
         path: 'dashboard',
         children: [
+          {
+            index: true,
+            element: <EntradaDashboard />,
+          },
           {
             path: 'learner',
             element: <Navigate to="/v2/painel" replace />,
