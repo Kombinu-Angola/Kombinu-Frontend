@@ -15,6 +15,7 @@ e este projecto adere ao [Versionamento Semantico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- Rotas antigas em PT-BR (ponto 5 do release): `/courses` passa a redireccionar para `/v2/marketplace` e `/courses/:id` para `/v2/marketplace/:id`. `/courses/create` fica (e o editor actual). `pages/Marketplace.tsx` e `pages/VisualizarConteudo.tsx` ficam sem uso (limpeza noutro PR).
 - `/dashboard` (sem papel no endereco) deixa de mostrar uma pagina em branco: redirecciona para o ecra do papel da conta (como `/dashboard/learner` e `/dashboard/creator`), para o login sem sessao e mostra o esqueleto enquanto a sessao carrega (ponto 4 do release).
 - XP total e ofensiva actualizam logo depois de um quiz (ponto 3 do release): ao terminar o simulado invalida-se tambem a query de `gamificacao` (`GET /rankings/me/`), alem do painel. Antes o painel e o chip da ofensiva so mudavam ao recarregar a pagina.
 - Saem as rotas de demonstracao `/v2/entrar`, `/v2/sessao-expirada` e `/v2/onboarding/estudante` (ponto 2 do release). Confirmado que nenhum fluxo real depende delas: o interceptor de sessao leva a `/login`, o login real e `/login` e o onboarding real e `/v2/onboarding`; so o `V2Layout` listava `/v2/entrar` como entrada publica (retirada). Saem tambem os 16 ficheiros que so elas usavam (`AuthScreen`, `SchoolLoginScreen/Form`, o fluxo de onboarding antigo e o quiz de diagnostico, com os seus `mock*`). A tela `NotFoundScreen` (mesmo ficheiro de recuperacao) mantem-se.
