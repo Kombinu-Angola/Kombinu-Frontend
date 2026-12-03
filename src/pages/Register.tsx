@@ -7,20 +7,16 @@ import { destinoPorPapel } from '../lib/destinoPosLogin';
 import { ErroRegisto } from '../services/authService';
 import { validarEmail } from '../utils/helpers';
 
-type Tipo = 'criador' | 'aprendiz';
-type Erros = Partial<Record<'nome' | 'email' | 'ano' | 'senha' | 'confirmar' | 'termos' | 'form', string>>;
+type Erros = Partial<Record<'nome' | 'email' | 'ano' | 'senha' | 'confirmar' | 'termos' | 'autorizacao' | 'form', string>>;
 
 /** Anos de nascimento oferecidos: de há 10 anos para trás, 60 anos (como no E1 do fluxo). */
 const ANO_ACTUAL = new Date().getFullYear();
 const ANOS = Array.from({ length: 61 }, (_, i) => ANO_ACTUAL - 10 - i);
 
-const TIPOS: { id: Tipo; titulo: string; texto: string }[] = [
-  { id: 'aprendiz', titulo: 'Aprendiz', texto: 'Quero estudar e fazer simulados' },
-  { id: 'criador', titulo: 'Criador', texto: 'Quero criar conteúdos' },
-];
+/** Mesma regra do backend (K3): idade = ano actual - ano de nascimento; abaixo de 18 o consentimento do encarregado fica pendente. */
+const IDADE_LIMITE_CONSENTIMENTO = 18;
 
 export default function Register() {
-  const [tipo, setTipo] = useState<Tipo>('aprendiz');
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -28,7 +24,9 @@ export default function Register() {
   const [ano, setAno] = useState('');
   const [aceito, setAceito] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const [autorizacao, setAutorizacao] = useState(false);
   const [erros, setErros] = useState<Erros>({});
+  const menor = ano !== '' && ANO_ACTUAL - Number(ano) < IDADE_LIMITE_CONSENTIMENTO;
   const [carregando, setCarregando] = useState(false);
 
   const nomeRef = useRef<HTMLInputElement>(null);
@@ -37,6 +35,7 @@ export default function Register() {
   const senhaRef = useRef<HTMLInputElement>(null);
   const confirmarRef = useRef<HTMLInputElement>(null);
   const termosRef = useRef<HTMLInputElement>(null);
+  const autorizacaoRef = useRef<HTMLInputElement>(null);
 
   const { register, clearError } = useAuth();
   const navigate = useNavigate();
@@ -51,11 +50,13 @@ export default function Register() {
     if (!ano) proximos.ano = 'Indica o ano em que nasceste.';
     if (senha.length < 8) proximos.senha = 'A palavra-passe deve ter pelo menos 8 caracteres.';
     else if (senha !== confirmarSenha) proximos.confirmar = 'As palavras-passe não coincidem.';
+    if (menor && !autorizacao) proximos.autorizacao = 'Para criar a conta, marca a declaração do teu encarregado de educação.';
     if (!aceito) proximos.termos = 'Precisas de aceitar os Termos e a Política de Privacidade.';
     setErros(proximos);
     if (proximos.nome) return nomeRef.current?.focus();
     if (proximos.email) return emailRef.current?.focus();
     if (proximos.ano) return anoRef.current?.focus();
+    if (proximos.autorizacao) return autorizacaoRef.current?.focus();
     if (proximos.senha) return senhaRef.current?.focus();
     if (proximos.confirmar) return confirmarRef.current?.focus();
     if (proximos.termos) return termosRef.current?.focus();
@@ -66,21 +67,23 @@ export default function Register() {
         nome: nome.trim(),
         email: email.trim(),
         senha,
-        tipo,
+        tipo: 'aprendiz',
         anoNascimento: Number(ano),
         aceitaTermos: true,
         marketingOptIn: marketing,
+        // Só se envia para menores de 18 (o backend exige `true` abaixo do limite e ignora o campo nos adultos).
+        ...(menor ? { autorizacaoEncarregado: true as const } : {}),
       });
       if (sucesso) {
-        // Quem se regista como criador segue para o credenciamento; o aprendiz, para o seu ecrã.
-        navigate(tipo === 'criador' ? '/v2/credenciamento' : destinoPorPapel({ tipo }));
+        // O ecrã do aprendiz (o painel) manda para o onboarding quem ainda o não fez (ver V2Layout).
+        navigate(destinoPorPapel({ tipo: 'aprendiz' }));
       } else {
         setErros({ form: 'Não foi possível criar a conta. Tenta novamente.' });
       }
     } catch (err) {
       if (err instanceof ErroRegisto) {
-        const { nome: msgNome, email: msgEmail, senha: msgSenha, geral } = err.campos;
-        setErros({ nome: msgNome, email: msgEmail, senha: msgSenha, form: geral });
+        const { nome: msgNome, email: msgEmail, senha: msgSenha, autorizacao: msgAutorizacao, geral } = err.campos;
+        setErros({ nome: msgNome, email: msgEmail, senha: msgSenha, autorizacao: msgAutorizacao, form: geral });
         if (msgNome) nomeRef.current?.focus();
         else if (msgEmail) emailRef.current?.focus();
         else if (msgSenha) senhaRef.current?.focus();
@@ -105,24 +108,6 @@ export default function Register() {
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         {erros.form && <FormAlert>{erros.form}</FormAlert>}
 
-        <fieldset>
-          <legend className="mb-2 text-[0.8rem] font-bold tracking-[0.06em] uppercase">Como queres usar a Kombinu?</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {TIPOS.map((t) => (
-              <label
-                key={t.id}
-                className={`flex cursor-pointer flex-col gap-1 rounded-2xl p-4 ring-2 ring-inset has-[:focus-visible]:ring-kombinu-blue ${
-                  tipo === t.id ? 'bg-kombinu-surface ring-kombinu-blue' : 'bg-white ring-neutral-200 hover:ring-neutral-300'
-                }`}
-              >
-                <input type="radio" name="tipo" value={t.id} checked={tipo === t.id} onChange={() => setTipo(t.id)} className="sr-only" />
-                <span className="font-display font-bold">{t.titulo}</span>
-                <span className="text-sm font-medium text-neutral-600">{t.texto}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
         <Field
           ref={nomeRef}
           label="Nome completo"
@@ -139,13 +124,31 @@ export default function Register() {
           ref={anoRef}
           label="Ano de nascimento"
           value={ano}
-          onChange={(e) => { setAno(e.target.value); setErros((x) => ({ ...x, ano: undefined })); }}
+          onChange={(e) => { setAno(e.target.value); setErros((x) => ({ ...x, ano: undefined, autorizacao: undefined })); }}
           error={erros.ano}
           hint="Serve para proteger os menores de 18 anos (Lei n.º 22/11)."
         >
           <option value="" disabled>Escolhe o ano</option>
           {ANOS.map((a) => <option key={a} value={a}>{a}</option>)}
         </SelectField>
+        {menor && (
+          <div className="-mt-2 flex flex-col gap-3 rounded-xl bg-kombinu-yellow-soft px-3 py-3 text-sm leading-relaxed font-medium text-neutral-700">
+            <p role="status">Tens menos de 18 anos, por isso a tua conta precisa da autorização de um encarregado de educação (Lei n.º 22/11).</p>
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                ref={autorizacaoRef}
+                type="checkbox"
+                checked={autorizacao}
+                onChange={(e) => { setAutorizacao(e.target.checked); setErros((x) => ({ ...x, autorizacao: undefined })); }}
+                aria-invalid={erros.autorizacao ? true : undefined}
+                aria-required="true"
+                className="mt-0.5 size-5 shrink-0 cursor-pointer accent-kombinu-blue"
+              />
+              <span>Declaro que o meu encarregado de educação autoriza a criação desta conta.</span>
+            </label>
+            {erros.autorizacao && <p role="alert" className="font-medium text-red-700">{erros.autorizacao}</p>}
+          </div>
+        )}
         <PasswordField
           ref={senhaRef}
           label="Palavra-passe"

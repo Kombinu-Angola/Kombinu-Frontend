@@ -5,10 +5,8 @@ import { workspaceService } from "./workspaceService";
 
 const API_URL = "/auth";
 
-const userTypeMap: Record<RegisterData["tipo"], string> = {
-  criador: "creator",
-  aprendiz: "learner",
-};
+/** O registo público só cria utilizadores normais (`learner`). Criador só pelo credenciamento, aprovado pelo admin. */
+const TIPO_NO_REGISTO = "learner";
 
 const PAPEIS: ReadonlyArray<Membership["papel"]> = ["student", "teacher", "admin"];
 
@@ -39,7 +37,7 @@ export class ErroTrocaSenha extends Error {
   }
 }
 
-export type CamposRegisto = Partial<Record<"nome" | "email" | "senha" | "geral", string>>;
+export type CamposRegisto = Partial<Record<"nome" | "email" | "senha" | "autorizacao" | "geral", string>>;
 
 /** Registo recusado pelo backend: traz a mensagem de cada campo, já em português. */
 export class ErroRegisto extends Error {
@@ -76,6 +74,7 @@ function traduzirErroRegisto(err: unknown): unknown {
     nome: mensagemDoCampo(d.first_name),
     email: mensagemDoCampo(d.email),
     senha: mensagemDoCampo(d.password),
+    autorizacao: mensagemDoCampo(d.autorizacao_encarregado),
     geral: mensagemDoCampo(d.non_field_errors) ?? mensagemDoCampo(d.ano_nascimento) ?? mensagemDoCampo(d.aceita_termos) ?? mensagemDoCampo(d.detail),
   };
   const preenchidos = Object.fromEntries(Object.entries(campos).filter(([, v]) => v)) as CamposRegisto;
@@ -216,10 +215,11 @@ export const authService = {
         email: data.email,
         password: data.senha,
         first_name: data.nome,
-        user_type: userTypeMap[data.tipo],
+        user_type: TIPO_NO_REGISTO,
         ano_nascimento: data.anoNascimento,
         aceita_termos: data.aceitaTermos,
         marketing_opt_in: data.marketingOptIn ?? false,
+        ...(data.autorizacaoEncarregado ? { autorizacao_encarregado: true } : {}),
       });
     } catch (err) {
       throw traduzirErroRegisto(err);
