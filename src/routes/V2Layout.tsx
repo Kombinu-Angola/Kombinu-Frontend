@@ -37,8 +37,8 @@ function useInternalLinkInterceptor() {
   }, [navigate]);
 }
 
-/** Entradas de /v2 que não precisam de sessão (onboarding, credenciamento e a entrada de demonstração). */
-const ROTAS_PUBLICAS = ['/v2/entrar', '/v2/onboarding', '/v2/credenciamento'];
+/** Entradas de /v2 que não precisam de sessão (onboarding e credenciamento). */
+const ROTAS_PUBLICAS = ['/v2/onboarding', '/v2/credenciamento'];
 
 /**
  * Quem acabou de se registar (aprendiz sem escola) e ainda não fez o onboarding vai para `/v2/onboarding`
