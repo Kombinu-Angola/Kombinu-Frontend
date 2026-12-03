@@ -11,7 +11,9 @@ import { LandingPage } from '@/pages/LandingPage';
 import { Error } from '@/pages/error';
 import { NotFound } from '@/pages/notFound';
 import { v2Routes } from './v2';
+import EntradaDashboard from './EntradaDashboard';
 import { FLUXO_MOCKS } from '../lib/fluxoFlags';
+import RedireccionaMaterial from './RedireccionaMaterial';
 
 /** Pagina carregada sob pedido; `protegida` exige sessao (e papeis, se indicados) antes de a mostrar. */
 const pagina = (carregar: () => Promise<{ default: ComponentType }>) => async () => ({ Component: (await carregar()).default });
@@ -61,6 +63,10 @@ export const router = createBrowserRouter([
         path: 'dashboard',
         children: [
           {
+            index: true,
+            element: <EntradaDashboard />,
+          },
+          {
             path: 'learner',
             element: <Navigate to="/v2/painel" replace />,
           },
@@ -79,7 +85,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            lazy: pagina(() => import('../pages/Marketplace')),
+            element: <Navigate to="/v2/marketplace" replace />,
           },
           {
             path: 'create',
@@ -87,7 +93,7 @@ export const router = createBrowserRouter([
           },
           {
             path: ':id',
-            lazy: protegida(() => import('../pages/VisualizarConteudo')),
+            element: <RedireccionaMaterial />,
           },
         ],
       },
