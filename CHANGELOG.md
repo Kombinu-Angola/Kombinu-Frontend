@@ -15,6 +15,7 @@ e este projecto adere ao [Versionamento Semantico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- Importacao CSV (ponto 7 do release): uma linha sem numero de aluno passa a aparecer como erro ("Linha N sem numero de aluno"), com o aviso logo por baixo da caixa de texto, e nada e enviado ate ser corrigida. Antes era ignorada em silencio (`parseCsvText` descartava-a). Novo `memberService.analisarCsv` devolve as linhas validas e as linhas sem numero; `parseCsvText` mantem-se.
 - Textos (ponto 6 do release): na classificacao, "(Voce)" passa a "(tu)"; o 404 deixa de dizer "Voltar para HomePage" e passa a "Voltar ao inicio"; a pagina de erro perde o PT-BR ("aconteceu", "Mais detalhes abaixo", "Voltar ao inicio").
 - Rotas antigas em PT-BR (ponto 5 do release): `/courses` passa a redireccionar para `/v2/marketplace` e `/courses/:id` para `/v2/marketplace/:id`. `/courses/create` fica (e o editor actual). `pages/Marketplace.tsx` e `pages/VisualizarConteudo.tsx` ficam sem uso (limpeza noutro PR).
 - `/dashboard` (sem papel no endereco) deixa de mostrar uma pagina em branco: redirecciona para o ecra do papel da conta (como `/dashboard/learner` e `/dashboard/creator`), para o login sem sessao e mostra o esqueleto enquanto a sessao carrega (ponto 4 do release).
