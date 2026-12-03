@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
 import { AppShell } from "../../components/layout/AppShell";
 import { Asset3D } from "../../components/ui/Asset3D";
-import { Avatar } from "../../components/ui/Avatar";
 import { Button3D, LinkButton3D } from "../../components/ui/Button3D";
 import { Icon } from "../../components/ui/Icon";
 import { ProgressBar } from "../../components/ui/ProgressBar";
 import { useToast } from "../../components/ui/Toast";
-import { formatInt } from "../../lib/format";
 import {
   hrefDaTrilha,
   hrefDoItem,
@@ -14,30 +12,20 @@ import {
   type TrilhaItem,
 } from "../../services/trilhaService";
 import { useAccoesTrilhas, useTrilha } from "../../hooks/useTrilhas";
-import { cn } from "@/lib/utils";
-import type { Course } from "./types";
 
-const dateFormat = new Intl.DateTimeFormat("pt-AO", {
-  day: "numeric",
-  month: "short",
-});
+/** Ilustração decorativa da página (não depende da cadeira). */
+const ASSET_DA_PAGINA = "kombi-student" as const;
 
 type CourseScreenProps = {
-  course: Course;
   trilhaId?: string;
   itemId?: string;
 };
 
 /** Página da cadeira: publicação em destaque, próximos módulos e barra lateral de contexto. */
 export default function CourseScreen({
-  course,
   trilhaId: propTrilhaId,
   itemId: propItemId,
 }: CourseScreenProps) {
-  const [subscribed, setSubscribed] = useState(false);
-  const [liked, setLiked] = useState(false);
-  const [following, setFollowing] = useState<string[]>([]);
-
   // Contexto da trilha ativa (via props ou query params ?trilhaId=...&itemId=...)
   const [trilhaContext] = useState<{ trilhaId?: string; itemId?: string }>(() => {
     if (propTrilhaId) return { trilhaId: propTrilhaId, itemId: propItemId };
@@ -47,12 +35,11 @@ export default function CourseScreen({
       itemId: params.get("itemId") || undefined,
     };
   });
-  const { data: trilha } = useTrilha(trilhaContext.trilhaId);
+  const { data: trilha, isPending, isError } = useTrilha(trilhaContext.trilhaId);
   const { concluirItem } = useAccoesTrilhas();
   const [completing, setCompleting] = useState(false);
 
   const toast = useToast();
-  const likes = course.hero.likes + (liked ? 1 : 0);
 
   const currentItem = useMemo(() => {
     if (!trilha) return undefined;
@@ -88,29 +75,49 @@ export default function CourseScreen({
     }
   }
 
-  // Próximos módulos: usa itens reais da trilha se disponível, senão fallback
+  // Próximos módulos: só os itens reais da trilha (não há módulos de exemplo).
   const upcomingModules = useMemo(() => {
-    if (trilha && trilha.itens.length > 0) {
-      return trilha.itens
-        .filter((i) => i.id !== currentItem?.id)
-        .map((item) => ({
-          id: item.id,
-          title: item.titulo,
-          summary:
-            item.descricao ||
-            (item.concluido
-              ? "Módulo já concluído nesta trilha."
-              : "Próximo passo na tua trilha de aprendizagem."),
-          minutes: item.minutos,
-          asset: course.hero.asset,
-          href: hrefDoItem(item, trilha.id),
-          concluido: item.concluido,
-        }));
-    }
-    return course.modules.map((m) => ({ ...m, concluido: false }));
-  }, [trilha, currentItem?.id, course.modules, course.hero.asset]);
+    if (!trilha) return [];
+    return trilha.itens
+      .filter((i) => i.id !== currentItem?.id)
+      .map((item) => ({
+        id: item.id,
+        title: item.titulo,
+        summary:
+          item.descricao ||
+          (item.concluido
+            ? "Módulo já concluído nesta trilha."
+            : "Próximo passo na tua trilha de aprendizagem."),
+        minutes: item.minutos,
+        asset: ASSET_DA_PAGINA,
+        href: hrefDoItem(item, trilha.id),
+        concluido: item.concluido,
+      }));
+  }, [trilha, currentItem?.id]);
 
-  const trailFullHref = trilha ? hrefDaTrilha(trilha.id) : "/v2/trilha";
+  if (isPending || !trilha || !currentItem) {
+    const mensagem = isError
+      ? "Não encontrámos esta trilha neste espaço."
+      : trilha && !currentItem
+        ? "Esta trilha ainda não tem módulos."
+        : "A carregar o módulo...";
+    return (
+      <AppShell active="trilhas">
+        <div className="mx-auto max-w-[720px] px-4 py-16 text-center">
+          <p role={isError ? "alert" : "status"} className="text-body-lg text-text-secondary">
+            {mensagem}
+          </p>
+          {(isError || (trilha && !currentItem)) && (
+            <a href="/v2/trilhas" className="mt-4 inline-block font-bold text-primary underline">
+              Ver as trilhas
+            </a>
+          )}
+        </div>
+      </AppShell>
+    );
+  }
+
+  const trailFullHref = hrefDaTrilha(trilha.id);
 
   return (
     <AppShell active="trilhas">
@@ -185,6 +192,7 @@ export default function CourseScreen({
                         {nextItem ? (
                           <LinkButton3D
                             href={hrefDoItem(nextItem, trilha.id)}
+                            className="h-auto max-w-full py-2 text-left whitespace-normal"
                             trailingIcon={<Icon name="arrow-right" size={16} />}
                           >
                             Próximo: {nextItem.titulo}
@@ -205,91 +213,26 @@ export default function CourseScreen({
             </section>
           )}
 
-          <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b-2 border-border-cloud pb-5">
-            <p className="text-caption text-text-tertiary">
-              <time dateTime={course.publishedAt}>
-                {dateFormat.format(new Date(course.publishedAt))}
-              </time>
-            </p>
-            <Button3D
-              variant={subscribed ? "secondary" : "primary"}
-              aria-pressed={subscribed}
-              onClick={() => setSubscribed((v) => !v)}
-            >
-              {subscribed ? "Cadeira seguida" : "Seguir cadeira"}
-            </Button3D>
-          </header>
-
           <article className="mb-12">
-            <a href={course.hero.href} className="group block">
-              <div className="mb-6 flex h-56 items-center justify-center rounded-3xl bg-gradient-to-br from-primary-fixed to-surface-sky sm:h-72">
-                <Asset3D
-                  name={course.hero.asset}
-                  alt=""
-                  size={120}
-                  priority
-                  className="transition-[scale] duration-300 ease-out-quint group-hover:scale-105"
-                />
-              </div>
-              <h1 className="mb-4 font-montserrat text-headline-h1-mobile text-balance text-on-surface group-hover:text-primary sm:text-headline-h1">
-                {currentItem ? currentItem.titulo : course.hero.title}
-              </h1>
-            </a>
-            <p className="mb-5 text-body-lg text-text-secondary">
-              {currentItem?.descricao || course.hero.summary}
-            </p>
-
-            <div className="mb-5 flex flex-wrap gap-2">
-              <span className="rounded-full bg-surface-soft px-3 py-1 text-overline text-text-secondary uppercase">
-                {course.hero.minutes} min de leitura
-              </span>
-              <span className="rounded-full bg-surface-forest px-3 py-1 text-overline text-feedback-success uppercase tabular-nums">
-                Quiz incluído · +{course.hero.quizXp} XP
-              </span>
+            <div className="mb-6 flex h-56 items-center justify-center rounded-3xl bg-gradient-to-br from-primary-fixed to-surface-sky sm:h-72">
+              <Asset3D name={ASSET_DA_PAGINA} alt="" size={120} priority />
             </div>
-
-            <footer className="flex items-center gap-2 border-y-2 border-border-cloud py-2">
-              <button
-                type="button"
-                aria-pressed={liked}
-                onClick={() => setLiked((v) => !v)}
-                className={cn(
-                  "flex min-h-11 items-center gap-2 rounded-full px-3 text-body-md transition-[color,background-color] duration-150 hover:bg-surface-soft",
-                  liked
-                    ? "font-bold text-feedback-error-ink"
-                    : "text-text-secondary",
-                )}
-              >
-                <Icon
-                  name="heart"
-                  size={20}
-                  className={liked ? "fill-feedback-error" : undefined}
-                />
-                <span className="tabular-nums">{formatInt(likes)}</span>
-                <span className="sr-only">gostos</span>
-              </button>
-              <a
-                href={`${course.hero.href}#comentarios`}
-                className="flex min-h-11 items-center gap-2 rounded-full px-3 text-body-md text-text-secondary transition-[background-color] duration-150 hover:bg-surface-soft"
-              >
-                <Icon name="comment" size={20} />
-                <span className="tabular-nums">
-                  {formatInt(course.hero.comments)}
+            <h1 className="mb-4 font-montserrat text-headline-h1-mobile text-balance text-on-surface sm:text-headline-h1">
+              {currentItem.titulo}
+            </h1>
+            {currentItem.descricao && <p className="mb-5 text-body-lg text-text-secondary">{currentItem.descricao}</p>}
+            <div className="flex flex-wrap gap-2">
+              {currentItem.minutos > 0 && (
+                <span className="rounded-full bg-surface-soft px-3 py-1 text-overline text-text-secondary uppercase tabular-nums">
+                  {currentItem.minutos} min
                 </span>
-                <span className="sr-only">comentários</span>
-              </a>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(course.hero.title)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-auto flex min-h-11 items-center gap-2 rounded-full px-3 text-body-md text-text-secondary transition-[background-color] duration-150 hover:bg-surface-soft"
-              >
-                <Icon name="share" size={20} />
-                <span className="sr-only">
-                  Partilhar (abre numa nova janela)
+              )}
+              {currentItem.xp > 0 && (
+                <span className="rounded-full bg-surface-forest px-3 py-1 text-overline text-feedback-success uppercase tabular-nums">
+                  +{currentItem.xp} XP
                 </span>
-              </a>
-            </footer>
+              )}
+            </div>
           </article>
 
           <section aria-labelledby="modules-title">
@@ -331,7 +274,7 @@ export default function CourseScreen({
                       </span>
                       <span className="flex items-center justify-between gap-3">
                         <span className="text-overline text-text-tertiary uppercase tabular-nums">
-                          {m.minutes} min de leitura
+                          {m.minutes > 0 ? `${m.minutes} min` : "Sem duração indicada"}
                         </span>
                         <span className="flex items-center gap-1 text-button text-primary uppercase">
                           {m.concluido ? "Rever" : "Ler e praticar"}
@@ -349,87 +292,6 @@ export default function CourseScreen({
           </section>
         </div>
 
-        <aside aria-label="Contexto" className="hidden flex-col gap-8 xl:flex">
-          <section aria-labelledby="mycourses-title">
-            <h2
-              id="mycourses-title"
-              className="mb-3 text-overline text-text-tertiary uppercase"
-            >
-              As minhas cadeiras
-            </h2>
-            <ul className="flex flex-col gap-1">
-              {course.myCourses.map((c) => (
-                <li key={c.id}>
-                  <a
-                    href="/v2/marketplace"
-                    aria-current={c.active ? "true" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-xl px-3 text-body-md transition-[background-color] duration-150 hover:bg-surface-soft",
-                      c.active
-                        ? "bg-surface-sky font-bold text-primary"
-                        : "text-text-secondary",
-                    )}
-                  >
-                    <Avatar name={c.name} size="sm" />
-                    {c.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section aria-labelledby="suggested-title">
-            <h2
-              id="suggested-title"
-              className="mb-3 text-overline text-text-tertiary uppercase"
-            >
-              Recomendado para ti
-            </h2>
-            <ul className="flex flex-col gap-3">
-              {course.suggestedAuthors.map((a) => {
-                const isFollowing = following.includes(a.id);
-                return (
-                  <li
-                    key={a.id}
-                    className="flex items-center justify-between gap-3"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Avatar name={a.name} />
-                      <span className="min-w-0">
-                        <span className="block truncate text-body-md font-bold text-on-surface">
-                          {a.name}
-                        </span>
-                        <span className="block text-caption text-text-tertiary">
-                          {a.subject}
-                        </span>
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      aria-pressed={isFollowing}
-                      onClick={() =>
-                        setFollowing((prev) =>
-                          prev.includes(a.id)
-                            ? prev.filter((id) => id !== a.id)
-                            : [...prev, a.id],
-                        )
-                      }
-                      className={cn(
-                        "min-h-11 shrink-0 rounded-full border-2 px-4 text-button uppercase transition-[background-color,color] duration-150",
-                        isFollowing
-                          ? "border-border-cloud bg-surface-soft text-text-secondary"
-                          : "border-brand-ocean text-primary hover:bg-surface-sky",
-                      )}
-                    >
-                      {isFollowing ? "A seguir" : "Seguir"}
-                      <span className="sr-only"> {a.name}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </aside>
       </div>
     </AppShell>
   );
