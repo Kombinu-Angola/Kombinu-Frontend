@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Field, AuthLayout, EmailField, FormAlert, PasswordField, PrimaryButton, SelectField, linkClass } from '../features/auth-novo/ui';
 import { UserIcon } from '../features/auth-novo/icons';
-import { destinoPorPapel } from '../lib/destinoPosLogin';
 import { ErroRegisto } from '../services/authService';
 import { validarEmail } from '../utils/helpers';
 
@@ -69,8 +68,8 @@ export default function Register() {
         marketingOptIn: marketing,
       });
       if (sucesso) {
-        // O ecrã do aprendiz (o painel) manda para o onboarding quem ainda o não fez (ver V2Layout).
-        navigate(destinoPorPapel({ tipo: 'aprendiz' }));
+        // Primeiro ecrã: três caminhos (materiais, preparar a prova, ser criador).
+        navigate('/v2/bem-vindo');
       } else {
         setErros({ form: 'Não foi possível criar a conta. Tenta novamente.' });
       }

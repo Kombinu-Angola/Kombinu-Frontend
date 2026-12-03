@@ -34,6 +34,7 @@ import { mensagemErroEnquete } from '../services/surveyService';
 
 // Telas carregadas sob pedido: cada ecra vira o seu proprio ficheiro e so se descarrega quando a rota abre.
 const OnboardingNovo = lazy(() => import('../features/onboarding-novo/OnboardingNovo'));
+const BemVindo = lazy(() => import('../features/pos-registo/BemVindo'));
 const CredenciamentoFlow = lazy(() => import('../features/credenciamento/CredenciamentoFlow'));
 const B1Preparar = lazy(() => import('../features/preparar/B1Preparar'));
 const B3Calibrar = lazy(() => import('../features/preparar/B3Calibrar'));
@@ -308,6 +309,7 @@ export const v2Routes: RouteObject = {
     { index: true, element: <EntradaV2Route /> },
     { path: 'onboarding', element: <OnboardingNovo /> },
     { path: 'onboarding/estudante', element: <StudentOnboardingRoute /> },
+    { path: 'bem-vindo', element: <BemVindo /> },
     { path: 'credenciamento', element: <CredenciamentoFlow /> },
     { path: 'entrar', element: <AuthRoute /> },
 
