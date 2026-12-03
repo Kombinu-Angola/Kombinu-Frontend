@@ -37,7 +37,7 @@ export class ErroTrocaSenha extends Error {
   }
 }
 
-export type CamposRegisto = Partial<Record<"nome" | "email" | "senha" | "geral", string>>;
+export type CamposRegisto = Partial<Record<"nome" | "email" | "senha" | "autorizacao" | "geral", string>>;
 
 /** Registo recusado pelo backend: traz a mensagem de cada campo, já em português. */
 export class ErroRegisto extends Error {
@@ -74,6 +74,7 @@ function traduzirErroRegisto(err: unknown): unknown {
     nome: mensagemDoCampo(d.first_name),
     email: mensagemDoCampo(d.email),
     senha: mensagemDoCampo(d.password),
+    autorizacao: mensagemDoCampo(d.autorizacao_encarregado),
     geral: mensagemDoCampo(d.non_field_errors) ?? mensagemDoCampo(d.ano_nascimento) ?? mensagemDoCampo(d.aceita_termos) ?? mensagemDoCampo(d.detail),
   };
   const preenchidos = Object.fromEntries(Object.entries(campos).filter(([, v]) => v)) as CamposRegisto;
@@ -218,6 +219,7 @@ export const authService = {
         ano_nascimento: data.anoNascimento,
         aceita_termos: data.aceitaTermos,
         marketing_opt_in: data.marketingOptIn ?? false,
+        ...(data.autorizacaoEncarregado ? { autorizacao_encarregado: true } : {}),
       });
     } catch (err) {
       throw traduzirErroRegisto(err);
