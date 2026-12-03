@@ -16,7 +16,7 @@ export type AppSection = "trilhas" | "simulados" | "ligas" | "sebentas" | "bibli
 const NAV: ReadonlyArray<{ id: AppSection; label: string; href: string; icon: IconName }> = [
   { id: "trilhas", label: "Trilhas", href: "/v2/trilhas", icon: "book" },
   { id: "simulados", label: "Simulados", href: "/v2/desafio", icon: "bolt" },
-  { id: "sebentas", label: "Sebentas", href: "/v2/marketplace", icon: "bag" },
+  { id: "sebentas", label: "Materiais", href: "/v2/marketplace", icon: "bag" },
 ];
 
 type AppShellProps = {

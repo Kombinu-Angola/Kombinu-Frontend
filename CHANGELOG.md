@@ -15,6 +15,7 @@ e este projecto adere ao [Versionamento Semantico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- Separador "Sebentas" passa a "Materiais" (ponto 8 do release, decisao do Orlando): barra de navegacao do estudante (topo e rodape movel) e filtro das notificacoes ("Materiais e cadeira"). O identificador interno e a rota `/v2/marketplace` mantem-se; o texto de marketing "Sebentas & Resumos" do cabecalho publico nao foi tocado.
 - Importacao CSV (ponto 7 do release): uma linha sem numero de aluno passa a aparecer como erro ("Linha N sem numero de aluno"), com o aviso logo por baixo da caixa de texto, e nada e enviado ate ser corrigida. Antes era ignorada em silencio (`parseCsvText` descartava-a). Novo `memberService.analisarCsv` devolve as linhas validas e as linhas sem numero; `parseCsvText` mantem-se.
 - Textos (ponto 6 do release): na classificacao, "(Voce)" passa a "(tu)"; o 404 deixa de dizer "Voltar para HomePage" e passa a "Voltar ao inicio"; a pagina de erro perde o PT-BR ("aconteceu", "Mais detalhes abaixo", "Voltar ao inicio").
 - Rotas antigas em PT-BR (ponto 5 do release): `/courses` passa a redireccionar para `/v2/marketplace` e `/courses/:id` para `/v2/marketplace/:id`. `/courses/create` fica (e o editor actual). `pages/Marketplace.tsx` e `pages/VisualizarConteudo.tsx` ficam sem uso (limpeza noutro PR).
