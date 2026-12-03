@@ -239,20 +239,34 @@ export const memberService = {
    * número de aluno; nome; apelido; curso; faculdade; ano académico; email (opcional).
    */
   parseCsvText(rawText: string): BulkImportMemberRow[] {
+    return this.analisarCsv(rawText).linhas;
+  },
+
+  /**
+   * Como `parseCsvText`, mas devolve também as linhas de dados **sem número de aluno** (antes eram ignoradas em
+   * silêncio). `linha` conta as linhas de dados a partir de 1, sem o cabeçalho nem as linhas em branco.
+   */
+  analisarCsv(rawText: string): { linhas: BulkImportMemberRow[]; semNumero: ErroLinhaImportacao[] } {
     const linhas = rawText
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
-    if (linhas.length === 0) return [];
+    if (linhas.length === 0) return { linhas: [], semNumero: [] };
 
     const separador = linhas[0].includes(";") ? ";" : ",";
     const rows: BulkImportMemberRow[] = [];
+    const semNumero: ErroLinhaImportacao[] = [];
+    let linhaDeDados = 0;
 
     linhas.forEach((linha, indice) => {
       const cols = linha.split(separador).map((c) => c.trim().replace(/^"|"$/g, ""));
       const primeira = cols[0]?.toLowerCase() ?? "";
       if (indice === 0 && /(numero|número|codigo|código|student)/.test(primeira)) return;
-      if (!cols[0]) return;
+      linhaDeDados += 1;
+      if (!cols[0]) {
+        semNumero.push({ linha: linhaDeDados, numeroEstudante: "", mensagens: ["sem número de aluno"] });
+        return;
+      }
 
       rows.push({
         numeroEstudante: cols[0],
@@ -265,6 +279,6 @@ export const memberService = {
       });
     });
 
-    return rows;
+    return { linhas: rows, semNumero };
   },
 };
