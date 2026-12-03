@@ -241,6 +241,12 @@ function AuthRoute() {
   return <AuthScreen onAuthenticated={() => navigate('/v2/painel')} onSchoolLogin={() => setModoEscola(true)} />;
 }
 
+function MaterialRoute() {
+  const { id } = useParams();
+  const [params] = useSearchParams();
+  return <MaterialDetailScreen id={id ?? params.get('id')} />;
+}
+
 /** `/v2/cadeira`: o passo de uma trilha. Sem `?trilhaId=` não há nada real para mostrar («Em breve»). */
 function CadeiraRoute() {
   const [params] = useSearchParams();
@@ -253,12 +259,6 @@ function TrilhaRoute() {
   const [params] = useSearchParams();
   if (!params.get('id')) return <EmBrevePagina area="aluno" nome="Trilha" />;
   return <ComUtilizador>{(nome) => <LearningTrailScreen userName={nome} backHref="/v2/trilhas" />}</ComUtilizador>;
-}
-
-function MaterialRoute() {
-  const { id } = useParams();
-  const [params] = useSearchParams();
-  return <MaterialDetailScreen id={id ?? params.get('id')} />;
 }
 
 function SearchRoute() {
