@@ -51,8 +51,10 @@ function Stars({ stars }: { stars: number }) {
   );
 }
 
+/** Trilha como o ecrã a mostra: vem sempre da API (o exame final é opcional). */
+type TrilhaVista = Omit<LearningTrail, "finalExam"> & { finalExam: LearningTrail["finalExam"] | null };
+
 type LearningTrailScreenProps = {
-  trail: LearningTrail;
   trilhaId?: string;
   userName: string;
   backHref: string;
@@ -60,23 +62,22 @@ type LearningTrailScreenProps = {
 
 /** Trilha linear de uma cadeira: nós concluídos, nó em curso e exame no fim. */
 export default function LearningTrailScreen({
-  trail,
   trilhaId,
   userName,
   backHref,
 }: LearningTrailScreenProps) {
-  // A trilha real vem de ?id= (ou da prop); sem sessão ou sem id mantém-se a trilha de exemplo
+  // A trilha vem sempre da API (`?id=` ou a prop): não há trilha de exemplo (a rota sem `id` mostra «Em breve»).
   const idDaUrl = new URLSearchParams(window.location.search).get("id") || undefined;
-  const { data: apiTrilha } = useTrilha(trilhaId || idDaUrl);
+  const { data: apiTrilha, isPending, isError } = useTrilha(trilhaId || idDaUrl);
 
-  const resolvedTrail = useMemo<LearningTrail>(() => {
-    if (!apiTrilha || apiTrilha.itens.length === 0) return trail;
+  const resolvedTrail = useMemo<TrilhaVista | null>(() => {
+    if (!apiTrilha) return null;
 
     return {
-      subject: apiTrilha.disciplina || trail.subject,
-      headline: apiTrilha.titulo || trail.headline,
-      year: apiTrilha.ano || trail.year,
-      semester: apiTrilha.semestre || trail.semester,
+      subject: apiTrilha.disciplina || "Trilha",
+      headline: apiTrilha.titulo,
+      year: apiTrilha.ano || "",
+      semester: apiTrilha.semestre || "",
       nodes: apiTrilha.itens.map((item) => ({
         id: item.id,
         order: item.ordem,
@@ -95,9 +96,26 @@ export default function LearningTrailScreen({
             xp: apiTrilha.exameFinal.xp,
             href: `/v2/desafio?id=${encodeURIComponent(apiTrilha.exameFinal.quizId)}`,
           }
-        : trail.finalExam,
+        : null,
     };
-  }, [apiTrilha, trail]);
+  }, [apiTrilha]);
+
+  if (isPending || !resolvedTrail) {
+    return (
+      <AppShell active="trilhas" userName={userName}>
+        <div className="mx-auto max-w-[800px] px-4 py-16 text-center">
+          <p role={isError ? "alert" : "status"} className="text-body-lg text-text-secondary">
+            {isError ? "Não encontrámos esta trilha neste espaço." : "A carregar a trilha..."}
+          </p>
+          {isError && (
+            <a href="/v2/trilhas" className="mt-4 inline-block font-bold text-primary underline">
+              Ver as trilhas
+            </a>
+          )}
+        </div>
+      </AppShell>
+    );
+  }
 
   const done = resolvedTrail.nodes.filter(
     (n) => n.status === "concluido",
@@ -112,7 +130,7 @@ export default function LearningTrailScreen({
     <AppShell
       active="trilhas"
       userName={userName}
-      campus={`${resolvedTrail.subject} · ${resolvedTrail.year}`}
+      campus={[resolvedTrail.subject, resolvedTrail.year].filter(Boolean).join(" · ")}
     >
       <div className="mx-auto max-w-[800px] px-4 py-6 md:px-6 lg:py-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -121,10 +139,10 @@ export default function LearningTrailScreen({
             className="inline-flex min-h-11 items-center gap-1.5 text-caption font-bold text-text-secondary hover:text-primary"
           >
             <Icon name="arrow-left" size={16} />
-            Voltar às cadeiras
+            Voltar às trilhas
           </a>
           <span className="text-caption text-text-tertiary">
-            {resolvedTrail.year} · {resolvedTrail.semester}
+            {[resolvedTrail.year, resolvedTrail.semester].filter(Boolean).join(" · ")}
           </span>
         </div>
 
@@ -289,6 +307,7 @@ export default function LearningTrailScreen({
           })}
         </ol>
 
+        {resolvedTrail.finalExam && (
         <section
           aria-labelledby="exam-title"
           className={cn(
@@ -329,6 +348,7 @@ export default function LearningTrailScreen({
             </LinkButton3D>
           )}
         </section>
+        )}
       </div>
     </AppShell>
   );

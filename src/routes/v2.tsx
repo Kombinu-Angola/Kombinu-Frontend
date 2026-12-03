@@ -8,11 +8,9 @@ import V2Layout from './V2Layout';
 
 import { AppShell } from '../components/layout/AppShell';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
-import { MOCK_COURSE } from '../features/course/mockCourse';
 
 
 
-import { MOCK_TRAIL } from '../features/trail/mockTrail';
 
 import { NOTIFICATIONS } from '../features/notifications/mockNotifications';
 import { useEffect, useMemo } from 'react';
@@ -212,6 +210,20 @@ function MaterialRoute() {
   return <MaterialDetailScreen id={id ?? params.get('id')} />;
 }
 
+/** `/v2/cadeira`: o passo de uma trilha. Sem `?trilhaId=` não há nada real para mostrar («Em breve»). */
+function CadeiraRoute() {
+  const [params] = useSearchParams();
+  if (!params.get('trilhaId')) return <EmBrevePagina area="aluno" nome="Cadeira" />;
+  return <CourseScreen />;
+}
+
+/** `/v2/trilha`: o mapa de uma trilha. Sem `?id=` não há nada real para mostrar («Em breve»). */
+function TrilhaRoute() {
+  const [params] = useSearchParams();
+  if (!params.get('id')) return <EmBrevePagina area="aluno" nome="Trilha" />;
+  return <ComUtilizador>{(nome) => <LearningTrailScreen userName={nome} backHref="/v2/trilhas" />}</ComUtilizador>;
+}
+
 function SearchRoute() {
   const [params] = useSearchParams();
   return <GlobalSearchScreen initialQuery={params.get('q') ?? ''} />;
@@ -267,7 +279,7 @@ export const v2Routes: RouteObject = {
     { path: 'marketplace', element: <MarketplaceScreen /> },
     { path: 'marketplace/:id', element: <MaterialRoute /> },
     { path: 'sebenta', element: <MaterialRoute /> },
-    { path: 'cadeira', element: <CourseScreen course={MOCK_COURSE} /> },
+    { path: 'cadeira', element: <CadeiraRoute /> },
     { path: 'leitura', element: <MaterialRoute /> },
     { path: 'classificacao', element: <RankingRoute /> },
     { path: 'ligas', element: <EmBrevePagina area="aluno" nome="Ligas" /> },
@@ -297,7 +309,7 @@ export const v2Routes: RouteObject = {
 
     { path: 'definicoes', element: <EmBrevePagina area="aluno" nome="Definições" /> },
     { path: 'conta/telemovel', element: <EmBrevePagina area="aluno" nome="Número de telemóvel" /> },
-    { path: 'trilha', element: <ComUtilizador>{(nome) => <LearningTrailScreen trail={MOCK_TRAIL} userName={nome} backHref="/v2/cadeira" />}</ComUtilizador> },
+    { path: 'trilha', element: <TrilhaRoute /> },
     { path: 'trilha/mista', element: <EmBrevePagina area="aluno" nome="Trilha mista" /> },
     { path: 'estudio/homologacao', element: <EmBrevePagina area="criador" nome="Homologação" /> },
     { path: 'estudio/homologacao/correcao', element: <EmBrevePagina area="criador" nome="Homologação" /> },
