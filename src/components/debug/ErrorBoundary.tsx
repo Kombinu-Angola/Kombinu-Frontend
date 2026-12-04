@@ -213,10 +213,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 </div>
                 <div>
                   <h1 className="text-xl font-bold text-red-900">
-                    Oops! Algo deu errado
+                    Algo correu mal
                   </h1>
                   <p className="text-red-700 text-sm">
-                    Encontramos um erro inesperado na aplicação
+                    Aconteceu um erro inesperado na aplicação
                   </p>
                 </div>
               </div>
@@ -228,8 +228,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 {/* Mensagem amigável */}
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                   <p className="text-blue-800">
-                    Não se preocupe! Nossa equipe foi notificada automaticamente sobre este problema. 
-                    Você pode tentar as opções abaixo para continuar usando a aplicação.
+                    Não te preocupes. Podes tentar as opções abaixo para continuar a usar a aplicação.
                   </p>
                 </div>
 
@@ -240,7 +239,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                     className="flex items-center justify-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                   >
                     <RefreshCw className="w-4 h-4" />
-                    <span>Tentar Novamente</span>
+                    <span>Tentar de novo</span>
                   </button>
 
                   <button
@@ -248,7 +247,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                     className="flex items-center justify-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
                   >
                     <Home className="w-4 h-4" />
-                    <span>Ir para Início</span>
+                    <span>Ir ao início</span>
                   </button>
 
                   {isDevelopment && (
@@ -324,7 +323,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           {/* Footer com informações adicionais */}
           <div className="mt-4 text-center text-sm text-gray-500">
             <p>
-              Se o problema persistir, entre em contato com nosso suporte em{' '}
+              Se o problema persistir, fala com o nosso suporte em{' '}
               <a href="mailto:suporte@kombinu.com" className="text-blue-600 hover:text-blue-800">
                 suporte@kombinu.com
               </a>

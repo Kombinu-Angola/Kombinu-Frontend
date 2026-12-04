@@ -15,6 +15,7 @@ e este projecto adere ao [Versionamento Semantico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- Ecra de erro generico (`ErrorBoundary`): texto em PT-PT e deixa de dizer que "a equipa foi notificada", porque nao ha nenhum alerta ligado (so o registo local do erro). Sem outras alteracoes de comportamento.
 - Menores (ponto 10 do release): com o ano de nascimento abaixo de 18 aparece uma caixa obrigatoria "Declaro que o meu encarregado de educacao autoriza a criacao desta conta"; sem ela marcada nao deixa criar a conta e o pedido envia `autorizacao_encarregado: true` (campo do backend, PR #52). O aviso deixa de dizer que o pedido "esta a ser preparado". O erro `autorizacao_encarregado` do backend aparece junto da caixa.
 - Landing (ponto 9 do release, decisao do Orlando): a seccao das Ligas Universitarias ganha a etiqueta "Exemplo" (a liga mostrada e ilustrativa; as ligas ainda estao "Em breve" na aplicacao). Precos, pagamentos e o resto ficam como estao.
 - Separador "Sebentas" passa a "Materiais" (ponto 8 do release, decisao do Orlando): barra de navegacao do estudante (topo e rodape movel) e filtro das notificacoes ("Materiais e cadeira"). O identificador interno e a rota `/v2/marketplace` mantem-se; o texto de marketing "Sebentas & Resumos" do cabecalho publico nao foi tocado.
